@@ -1,0 +1,30 @@
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+model_list:
+  - model_name: qwen-coder
+    litellm_params:
+      model: openai/qwen-coder
+      api_base: os.environ/QWEN_API_BASE
+      api_key: ollama
+    model_info:
+      supports_reasoning: true
+      supports_function_calling: true
+
+  - model_name: glimmer
+    litellm_params:
+      model: openai/glimmer
+      api_base: os.environ/GLIMMER_API_BASE
+      api_key: ollama
+    model_info:
+      supports_reasoning: true
+      supports_function_calling: true    
+
+  - model_name: qwen3-embedding-cpu
+    litellm_params:
+      model: ollama/qwen3-embedding-cpu
+      api_base: os.environ/OLLAMA_API_BASE
+
+litellm_settings:
+  callbacks: ["otel"]
+  drop_params: true

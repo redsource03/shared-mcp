@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "local-llm": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["local-llm/local_llm_server.py"],
+      "env": {
+        "LOCAL_LLM_BASE_URL": "http://localhost:4000/v1",
+        "LOCAL_LLM_MODEL": "glimmer"
+      }
+    }
+  }
+}

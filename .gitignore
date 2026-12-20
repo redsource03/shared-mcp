@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# LiteLLM local secrets (use litellm/.env.example as template)
+litellm/.env

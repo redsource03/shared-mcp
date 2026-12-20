@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    container_name: jaeger
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC receiver
+      - "4318:4318"     # OTLP HTTP receiver
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - llm-observability
+
+  # Jaeger for distributed tracing
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: litellm
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml
+    environment:
+      # Enable LiteLLM OpenTelemetry v2 tracing
+      - LITELLM_OTEL_V2=true
+      - OTEL_SERVICE_NAME=litellm-proxy
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - QWEN_API_BASE=${QWEN_API_BASE}
+      - GLIMMER_API_BASE=${GLIMMER_API_BASE}
+      - OLLAMA_API_BASE=${OLLAMA_API_BASE}
+      - OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_AND_EVENT
+    command: [ "--config", "/app/config.yaml", "--port", "4000" ]
+    depends_on:
+      - jaeger
+    networks:
+      - llm-observability
+
+networks:
+  llm-observability:
+    driver: bridge
